@@ -9189,7 +9189,7 @@ final readonly class Translator
             return $this->exprKey($expr->var) . '->' . $this->memberName($expr->name, $expr->getStartLine());
         }
 
-        return spl_object_hash($expr);
+        return 'object#' . spl_object_id($expr);
     }
 
     /**
