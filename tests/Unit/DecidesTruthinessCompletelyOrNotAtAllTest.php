@@ -98,7 +98,7 @@ final class DecidesTruthinessCompletelyOrNotAtAllTest extends TestCase
         $this->assertFalse(Truthiness::typeIsDefinitelyTruthy($never));
         $this->assertFalse(
             Truthiness::typeIsDefinitelyFalsy($never),
-            '`never` is in PHPStan\'s *undecided* trait, not its falsey one, so it must answer neither.',
+            "`never` is in PHPStan's *undecided* trait, not its falsey one, so it must answer neither.",
         );
     }
 

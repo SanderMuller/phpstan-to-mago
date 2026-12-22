@@ -320,7 +320,7 @@ final readonly class DivergenceCases
     {
         $output = $this->capture([$this->root . '/vendor/bin/mago', 'analyze', '--reporting-format=json'], $sandbox);
 
-        /** @var array{issues?: list<array{code?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int}}}>}>} $decoded */
+        /** @var array{issues?: list<array{code?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int, column?: int}}}>}>} $decoded */
         $decoded = json_decode($output, true) ?? [];
 
         $found = [];
@@ -333,9 +333,7 @@ final readonly class DivergenceCases
             $span = $issue['annotations'][0]['span'] ?? [];
             $found[] = [
                 'file' => (string) ($span['file_id']['name'] ?? ''),
-                // Plus one: mago's JSON counts lines from zero and its own listing from one. The same
-                // correction `CorpusDifferential` makes at the same field, for the same reason.
-                'line' => ((int) ($span['start']['line'] ?? 0)) + 1,
+                'line' => MagoLine::of($span['start'] ?? null),
                 'identifier' => substr($code, (int) strrpos($code, '/') + 1),
             ];
         }

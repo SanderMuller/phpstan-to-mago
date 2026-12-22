@@ -93,7 +93,7 @@ final class ReadsPhpstanOutputTest extends TestCase
     public function test_output_that_is_not_json_throws_rather_than_reading_as_zero(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('produced no JSON');
+        $this->expectExceptionMessageMatches('/produced no JSON/');
 
         PhpstanReport::findings('PHP Fatal error: something went wrong', self::IDENTIFIER);
     }
@@ -107,7 +107,7 @@ final class ReadsPhpstanOutputTest extends TestCase
         ], JSON_THROW_ON_ERROR);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('did not run');
+        $this->expectExceptionMessageMatches('/did not run/');
 
         PhpstanReport::findings($output, self::IDENTIFIER, 'SomeRule');
     }
@@ -198,7 +198,7 @@ final class ReadsPhpstanOutputTest extends TestCase
         ], JSON_THROW_ON_ERROR);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('void-parameter-typehint.php');
+        $this->expectExceptionMessageMatches('/void-parameter-typehint\.php/');
 
         PhpstanReport::findings($output, self::IDENTIFIER, 'the rule', '/project');
     }

@@ -158,7 +158,7 @@ final readonly class Emitter
      * A rule naming an *abstract* php-parser class asks PHPStan for every node beneath it and branches on the
      * concrete kind, so the plugin registers each — see {@see Vocabulary::HOOK_KINDS}.
      *
-     * @param array<string, string>|array<string, null>|array<string, bool> $hook
+     * @param array{trait: string, method: string, node: string|null, kind: string, adapter?: string, extra?: string, classFrom?: string, classOnly?: bool, each?: string, phpOnly?: bool, gate?: string} $hook
      *
      * @return list<string>
      */
@@ -220,7 +220,7 @@ final readonly class Emitter
      * child. So a rule registered for `Concat` translates to a hook that also fires for `+` and `===`, and the
      * operator check the rule never had to write is what keeps the port exactly as wide as the rule.
      *
-     * @param array<string, string|null>|array<string, bool> $hook
+     * @param array{trait: string, method: string, node: string|null, kind: string, adapter?: string, extra?: string, classFrom?: string, classOnly?: bool, each?: string, phpOnly?: bool, gate?: string} $hook
      */
     private function gate(array $hook): string
     {
@@ -291,7 +291,7 @@ final readonly class Emitter
      * The body is emitted once and reused: it navigates the CST and calls support helpers, neither of
      * which is tier-specific. What differs is the wrapper, the way a finding is reported, and how a
      * guard bails out, since `check` returns unit where a hook returns a result.
-     * @param array<string, string>|array<string, null>|array<string, bool> $hook
+     * @param array{trait: string, method: string, node: string|null, kind: string, adapter?: string, extra?: string, classFrom?: string, classOnly?: bool, each?: string, phpOnly?: bool, gate?: string} $hook
      */
     public function emitLint(string $className, array $hook): string
     {
@@ -611,7 +611,7 @@ PHP;
     }
 
     /**
-     * @param array<string, string>|array<string, null>|array<string, bool> $hook
+     * @param array{trait: string, method: string, node: string|null, kind: string, adapter?: string, extra?: string, classFrom?: string, classOnly?: bool, each?: string, phpOnly?: bool, gate?: string} $hook
      */
     public function emitPhp(string $className, array $hook): string
     {

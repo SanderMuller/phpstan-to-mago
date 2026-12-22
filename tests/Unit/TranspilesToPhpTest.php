@@ -312,7 +312,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_report_anchored_on_a_loop_item_it_has_left(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('anchored on a loop item');
+        $this->expectExceptionMessageMatches('/anchored on a loop item/');
 
         $this->transpile(self::RULES . '/AnchorEscapesLoopRule.php');
     }
@@ -328,7 +328,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_attribute_name_guards_that_answer_differently(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('returning both booleans');
+        $this->expectExceptionMessageMatches('/returning both booleans/');
 
         $this->transpile(self::RULES . '/DisagreeingAttributeWalkRule.php');
     }
@@ -348,7 +348,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_computed_property_name_by_naming_the_construct(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('numeric comparison outside the vocabulary');
+        $this->expectExceptionMessageMatches('/numeric comparison outside the vocabulary/');
 
         $this->transpile(self::RULES . '/DynamicNameComparisonRule.php');
     }
@@ -363,7 +363,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_loose_membership_test_a_strict_one_would_answer_differently(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage("numeric string '0'");
+        $this->expectExceptionMessageMatches("/numeric string '0'/");
 
         $this->transpile(self::RULES . '/LooseNumericNameSetRule.php');
     }
@@ -379,7 +379,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_loose_membership_test_over_names_it_would_case_fold(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('names the plugin canonicalises');
+        $this->expectExceptionMessageMatches('/names the plugin canonicalises/');
 
         $this->transpile(self::RULES . '/LooseTraitNameSetRule.php');
     }
@@ -433,7 +433,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_rule_whose_output_is_a_node_phpstan_re_analyses(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('invokeNodeCallback()');
+        $this->expectExceptionMessageMatches('/invokeNodeCallback\(\)/');
 
         $this->transpile(self::RULES . '/FeedsBackIntoPhpstanRule.php');
     }
@@ -441,7 +441,7 @@ final class TranspilesToPhpTest extends TestCase
     public function test_refuses_a_construct_outside_the_vocabulary(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('->isString()');
+        $this->expectExceptionMessageMatches('/->isString\(\)/');
 
         $this->transpile(self::RULES . '/UnsupportedRule.php');
     }

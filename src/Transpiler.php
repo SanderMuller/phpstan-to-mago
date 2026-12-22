@@ -45,6 +45,7 @@ use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\While_;
 use PhpParser\NodeFinder;
 use PHPStan\Collectors\Collector;
+use PHPStan\Collectors\CollectorWithPaths;
 use Sandermuller\PhpstanToMago\Runtime\TypeCoverage;
 
 /**
@@ -260,7 +261,6 @@ final class Transpiler
             // has no hook. So a refusal raised under the assumption says it was raised under it.
             $short = substr($nodeType, (int) strrpos('\\' . $nodeType, '\\'));
 
-            $hook = ['trait' => 'SurveyHook', 'method' => 'survey', 'node' => $short, 'kind' => $short];
             $this->context->nodeKind = $short;
             $processNode = $this->inheritedRuleMethod($class, 'processNode');
             $this->translator->assume("a hook for {$nodeType}");
@@ -270,10 +270,10 @@ final class Transpiler
 
             return [
                 'name' => $className,
-                'trait' => $hook['trait'],
+                'trait' => 'SurveyHook',
                 'arguments' => [],
                 'node' => $short,
-                'kind' => $hook['kind'],
+                'kind' => $short,
                 'module' => Emitter::snake($className),
                 'rust' => '',
                 'identifier' => $this->context->identifier,
@@ -342,7 +342,8 @@ final class Transpiler
     private function implementsCollector(Class_ $class): bool
     {
         foreach ($class->implements as $interface) {
-            if ($this->translator->resolveClassName($interface) === Collector::class) {
+            // `CollectorWithPaths` extends `Collector`, and a collector declaring it names only that one.
+            if (in_array($this->translator->resolveClassName($interface), [Collector::class, CollectorWithPaths::class], true)) {
                 return true;
             }
         }

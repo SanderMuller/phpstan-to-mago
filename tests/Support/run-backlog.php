@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sandermuller\PhpstanToMago\Tests\Support\Backlog;
+
 /**
  * Prints the refused rules in the order they are worth working on.
  *
@@ -17,4 +19,4 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
-echo Sandermuller\PhpstanToMago\Tests\Support\Backlog::render($argv[1] ?? null);
+echo Backlog::render($argv[1] ?? null);

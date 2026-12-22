@@ -11,6 +11,9 @@ One class name declared twice behind `PHP_VERSION_ID` guards, each declaration c
     both      Subject.php:17   the older branch
     both      Subject.php:27   the control
 
+The rule is `tests/Fixtures/DivergenceRules/NoProtectedClassStmtRule.php`: `symplify/phpstan-rules` removed the
+original after 14.12, and the part this case exercises is kept there.
+
 That is a real recorded fact — neither engine is confused by a name declared twice behind guards, and the
 record goes red if either changes.
 

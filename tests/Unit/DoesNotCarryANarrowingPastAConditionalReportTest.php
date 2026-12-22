@@ -54,7 +54,7 @@ final class DoesNotCarryANarrowingPastAConditionalReportTest extends TestCase
         Transpiler::$target = 'php';
         Transpiler::$survey = false;
 
-        $file = dirname(__DIR__) . '/Fixtures/narrowing/' . $rule . '.php';
+        $file = __DIR__ . '/../Fixtures/narrowing/' . $rule . '.php';
 
         try {
             $plugin = (new Transpiler($file))->transpile();

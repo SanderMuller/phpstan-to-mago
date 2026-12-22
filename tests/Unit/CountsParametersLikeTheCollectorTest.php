@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sandermuller\PhpstanToMago\Tests\Unit;
 
+use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -170,7 +171,7 @@ final class CountsParametersLikeTheCollectorTest extends TestCase
     }
 
     /**
-     * The one over-count a mixin cannot close, and the reason the bound is not zero on a vendor tree.
+     * The one over-count a mixin cannot close, and the reason the bound was not zero on a vendor tree.
      *
      * Following `@mixin` through the ancestry took `laravel/framework`'s parameter over-count from +1310 to
      * +1: `Illuminate/Database` +1190, `Redis` +55 and `Pagination` +16 all went to zero, and the 35 other
@@ -178,8 +179,9 @@ final class CountsParametersLikeTheCollectorTest extends TestCase
      *
      * `Illuminate\Redis\Connections\Connection` is `@mixin \Redis`. PHPStan answers `hasMethod()` from the
      * loaded extension, and mago carries `\Redis` as well — controlled name by name, it knows `scan`,
-     * `sscan` and `zscan` and not `hscan`. So `PhpRedisConnection::hscan()` is skipped by the original and
-     * counted here, and its three parameters are the whole residue.
+     * `sscan` and `zscan` and, until 1.66, not `hscan`. So `PhpRedisConnection::hscan()` is skipped by the
+     * original and was counted here, and its three parameters were the whole residue. Mago 1.66 carries `hscan`
+     * and the two agree from there; the older answer is still asserted, because the declared floor gives it.
      *
      * Skipped rather than adapted where ext-redis is absent: without it PHPStan resolves nothing for `\Redis`
      * and skips nothing, and this control would then be measuring the mixin-unresolvable row instead. That
@@ -194,6 +196,10 @@ final class CountsParametersLikeTheCollectorTest extends TestCase
         [$original, $port] = (new CoverageControl(self::CONTROLS . '/mixin-extension-stub'))->totals();
 
         $this->assertSame(1, $original, 'The real rule no longer skips the method ext-redis declares.');
-        $this->assertSame(4, $port, 'Mago now carries `hscan`, so the last parameter over-count on laravel/framework is closed.');
+        $this->assertSame(
+            version_compare((string) InstalledVersions::getPrettyVersion('carthage-software/mago'), '1.66.0', '>=') ? 1 : 4,
+            $port,
+            'Mago carries `hscan` from 1.66, so the over-count is three parameters below it and none from it on.',
+        );
     }
 }

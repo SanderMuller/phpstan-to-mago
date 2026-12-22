@@ -335,7 +335,7 @@ final readonly class FiresGate
         $sandbox = $this->sandbox($rule, $ruleFile);
         $output = $this->run(['./mago', 'analyze', '--reporting-format', 'json'], $sandbox);
 
-        /** @var array{issues?: list<array{code?: string, message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int}}}>}>}|null $decoded */
+        /** @var array{issues?: list<array{code?: string, message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int, column?: int}}}>}>}|null $decoded */
         $decoded = json_decode($output, true);
         if (! is_array($decoded)) {
             throw new RuntimeException("mago produced no JSON for {$rule}:\n" . $output);
@@ -364,8 +364,7 @@ final readonly class FiresGate
             // The path lives at `span.file_id.name`, not `span.file`.
             $annotation = $issue['annotations'][0] ?? [];
             $file = basename((string) ($annotation['span']['file_id']['name'] ?? ''));
-            // Mago's JSON line is 0-based; PHPStan's is 1-based, and the two are compared.
-            $line = ((int) ($annotation['span']['start']['line'] ?? 0)) + 1;
+            $line = MagoLine::of($annotation['span']['start'] ?? null);
             $findings[$file][] = $line . ': ' . ($issue['message'] ?? '');
         }
 

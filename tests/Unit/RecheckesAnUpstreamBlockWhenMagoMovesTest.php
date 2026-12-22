@@ -47,12 +47,13 @@ final class RecheckesAnUpstreamBlockWhenMagoMovesTest extends TestCase
      * | 1.48.1  | holds — `MixedType` carries `issetFromLoop`, `nonNull`, `empty`, `truthiness` |
      * | 1.49.0  | holds — same four fields, and `explicit` appears nowhere in the SDK |
      * | 1.50.0  | holds — unchanged again, by the same two checks |
+     * | 1.68.0  | holds — the same four fields, and `explicit` still appears nowhere in the SDK |
      *
      * The 1.49.0 row was read off the installed tree and confirmed against the released source at the tag,
      * searching for the *capability* rather than for a field name: a separator could have arrived under any
      * spelling, so the check is that nothing in `Sdk/` mentions an explicit mixed at all.
      */
-    private const string MEASURED_AGAINST = '1.50.0';
+    private const string MEASURED_AGAINST = '1.68.0';
 
     /**
      * Only a *newer* mago needs a re-probe, which is what makes this survive `--prefer-lowest`.
@@ -132,12 +133,12 @@ final class RecheckesAnUpstreamBlockWhenMagoMovesTest extends TestCase
     private function declaredFloor(): string
     {
         $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true);
-        self::assertIsArray($manifest);
+        $this->assertIsArray($manifest);
         $dev = $manifest['require-dev'] ?? [];
-        self::assertIsArray($dev);
+        $this->assertIsArray($dev);
         $constraint = $dev['carthage-software/mago'] ?? '';
-        self::assertIsString($constraint);
-        self::assertSame(1, preg_match('/(\d+\.\d+\.\d+)/', $constraint, $match));
+        $this->assertIsString($constraint);
+        $this->assertSame(1, preg_match('/(\d+\.\d+\.\d+)/', $constraint, $match));
 
         return $match[1];
     }
@@ -147,7 +148,7 @@ final class RecheckesAnUpstreamBlockWhenMagoMovesTest extends TestCase
         $lock = dirname(__DIR__, 2) . '/composer.lock';
         $decoded = json_decode((string) file_get_contents($lock), true);
 
-        self::assertIsArray($decoded);
+        $this->assertIsArray($decoded);
 
         foreach (['packages', 'packages-dev'] as $section) {
             $packages = $decoded[$section] ?? [];

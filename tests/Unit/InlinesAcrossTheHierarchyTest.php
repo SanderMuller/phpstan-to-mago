@@ -53,7 +53,7 @@ final class InlinesAcrossTheHierarchyTest extends TestCase
     public function test_refuses_a_helper_that_no_class_in_the_hierarchy_declares(): void
     {
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage('no method missingHelper() on the rule, its traits or its parents');
+        $this->expectExceptionMessageMatches('/no method missingHelper\(\) on the rule, its traits or its parents/');
 
         $this->emit('MissingHelperRule');
     }

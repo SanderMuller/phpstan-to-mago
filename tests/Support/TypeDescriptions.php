@@ -9,8 +9,8 @@ use RuntimeException;
 /**
  * One file of type shapes, rendered by PHPStan and by a Mago plugin, keyed by the call that probed each.
  *
- * Keyed by callee rather than by line: Mago's spans are 0-based where PHPStan's are 1-based, and this project
- * has already paid once for importing that mismatch into a comparison.
+ * Keyed by callee rather than by line: Mago has counted lines both from zero and from one ({@see MagoLine}),
+ * and this project has already paid for importing that mismatch into a comparison.
  *
  * Both tools run through {@see Subprocess::environment()}, so PHPStan's own output arrives rather than a tool
  * wrapper's summary of it. The Mago plugin declares `FileAnalysisRequirement::ExpressionTypes`, without which

@@ -14,7 +14,7 @@ use Sandermuller\PhpstanToMago\Tests\Support\Subprocess;
  * What `is_callable()` narrowing hands a plugin, and whether the port's predicate reads it.
  *
  * Two assertions over one run, and the split between them is the whole point. mago sets `callable: true` on
- * the string atomic's refinement; `Types::typeIsCallable()` has to read that flag, because nothing else in the
+ * the string atomic's refinement; `Callables::typeIsCallable()` has to read that flag, because nothing else in the
  * atomic says so.
  *
  * **`ScalarType::__toString()` returns `$this->kind->value` and nothing else.** A `callable-string` therefore
@@ -76,7 +76,7 @@ final class ReadsTheCallableStringRefinementTest extends TestCase
         $this->assertSame(
             self::CALLABLE,
             array_map(static fn (array $row): bool => $row['callable'], $read),
-            'Types::typeIsCallable() disagrees with the refinement mago set, so a rule exempting a callable '
+            'Callables::typeIsCallable() disagrees with the refinement mago set, so a rule exempting a callable '
             . 'reports one.',
         );
     }

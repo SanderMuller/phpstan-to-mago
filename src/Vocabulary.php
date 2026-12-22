@@ -1199,7 +1199,7 @@ final class Vocabulary
                 . 'a mixin target whose metadata is missing a method the runtime has: `@mixin \\Redis` on '
                 . 'Illuminate\\Redis\\Connections\\Connection, where mago carries `scan`, `sscan` and '
                 . '`zscan` and not `hscan`, so `PhpRedisConnection::hscan()` was the whole +1 when '
-                . '`Illuminate` measured +1, and the rest of today\'s +6 is not traced — and, on an '
+                . "`Illuminate` measured +1, and the rest of today's +6 is not traced — and, on an "
                 . "application, larastan's factory and auth extensions, which a Mago plugin cannot "
                 . 'reproduce. Under-counts nothing measured. Reproduce with '
                 . '`php tests/Support/run-coverage-corpus.php <consumer-root>`.',

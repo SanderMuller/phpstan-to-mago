@@ -248,7 +248,7 @@ final class EmittedRuleFiresTest extends TestCase
         }
 
         $missing = [];
-        foreach (self::corpusRules() as $rule => [$file]) {
+        foreach (array_keys(self::corpusRules()) as $rule) {
             if (! $this->gate->hasExamples($rule)) {
                 $missing[] = $rule;
             }

@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Sandermuller\PhpstanToMago\Tests\Support\MagoLine;
 use Sandermuller\PhpstanToMago\Tests\Support\Subprocess;
 
 /**
@@ -220,7 +221,7 @@ final class TraitMethodHookDivergesTest extends TestCase
         $this->magoRouteOutput = $output;
         $this->magoRouteMessages = [];
 
-        /** @var array{issues?: list<array{message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int}}}>}>} $decoded */
+        /** @var array{issues?: list<array{message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int, column?: int}}}>}>} $decoded */
         $decoded = json_decode($output, true) ?? [];
 
         $found = [];
@@ -232,10 +233,7 @@ final class TraitMethodHookDivergesTest extends TestCase
             $this->magoRouteMessages[] = $issue['message'] ?? '';
             $span = $issue['annotations'][0]['span'] ?? [];
             $file = $span['file_id']['name'] ?? '';
-            // Plus one: mago's JSON span counts lines from zero and its own listing counts from one, which is
-            // also why PHPStan's numbers sit one higher in the assertion above. `CorpusDifferential` makes the
-            // same correction at the same field, and the two sides are only comparable once it is made.
-            $line = ((int) ($span['start']['line'] ?? 0)) + 1;
+            $line = MagoLine::of($span['start'] ?? null);
             $found[] = basename($file) . ':' . $line;
         }
 

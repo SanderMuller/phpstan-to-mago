@@ -33,18 +33,14 @@ final class PinsTheMagoFloorItEmitsAgainstTest extends TestCase
         $root = dirname(__DIR__, 2);
 
         $manifest = json_decode((string) file_get_contents($root . '/composer.json'), true);
-        self::assertIsArray($manifest);
+        $this->assertIsArray($manifest);
         $dev = $manifest['require-dev'] ?? [];
-        self::assertIsArray($dev);
+        $this->assertIsArray($dev);
 
         $constraint = $dev['carthage-software/mago'] ?? null;
-        self::assertIsString($constraint, 'carthage-software/mago is no longer a dev dependency.');
+        $this->assertIsString($constraint, 'carthage-software/mago is no longer a dev dependency.');
 
-        self::assertSame(
-            1,
-            preg_match('/(\d+\.\d+\.\d+)/', $constraint, $match),
-            "The mago constraint {$constraint} names no floor version.",
-        );
+        $this->assertSame(1, preg_match('/(\d+\.\d+\.\d+)/', $constraint, $match), "The mago constraint {$constraint} names no floor version.");
 
         $floor = $match[1];
         $readme = (string) file_get_contents($root . '/README.md');

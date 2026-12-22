@@ -66,7 +66,7 @@ final readonly class RegisteredRules
 
         file_put_contents($overlay, Neon::encode([
             'includes' => [$configFile],
-            'parameters' => ['bootstrapFiles' => [dirname(__DIR__) . '/resources/registered-rules.php']],
+            'parameters' => ['bootstrapFiles' => [__DIR__ . '/../resources/registered-rules.php']],
         ], true));
 
         try {

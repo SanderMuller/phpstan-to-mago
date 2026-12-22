@@ -413,7 +413,7 @@ final class Cli
         }
 
         // A source checkout running from `bin/` rather than an installed `vendor/bin/`.
-        return dirname(__DIR__) . '/vendor/autoload.php';
+        return __DIR__ . '/../vendor/autoload.php';
     }
 
     private static function ensureDirectory(string $path): void

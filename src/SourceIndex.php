@@ -156,6 +156,9 @@ final class SourceIndex
      * nothing any of them read, and the ones that would have to skip it are not enumerable in advance. A
      * docblock is unaffected — php-parser attaches those to the node that follows, not to a `Nop`.
      *
+     * {@see FlagLoops} and {@see LoweredCalls} undo the second thing that happens to a rule's source without
+     * its author writing it: a package that supports an older PHP is published with its newer calls rewritten.
+     *
      * @return list<Stmt>|null
      */
     public static function parse(string $code): ?array
@@ -172,6 +175,9 @@ final class SourceIndex
                 return $node instanceof Nop ? NodeVisitor::REMOVE_NODE : null;
             }
         });
+
+        $traverser->addVisitor(new LoweredCalls());
+        $traverser->addVisitor(new FlagLoops());
 
         // Narrowed by asking rather than by asserting: `traverse()` is typed for any node because a visitor
         // may replace one, and every top-level node a parse yields is a statement.

@@ -62,7 +62,7 @@
         "tests/Fixtures/examples/BooleanInBooleanAndRule/BadAnd.php",
         "tests/Fixtures/examples/BooleanInBooleanAndRule/GoodAnd.php",
         "tests/Fixtures/examples/BooleanInBooleanOrRule/BadOr.php",
-        "tests/Fixtures/examples/BooleanInBooleanOrRule/GoodOr.php"
+        "tests/Fixtures/examples/BooleanInBooleanOrRule/GoodOr.php", "tests/Fixtures/phpdoc-inheritance/src/AnnotatedCases.php"
     ],
     "exclude": [
         ".cache",

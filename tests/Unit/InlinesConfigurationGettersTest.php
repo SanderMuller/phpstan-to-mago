@@ -10,9 +10,9 @@ use Sandermuller\PhpstanToMago\ConfigurationObject;
 /**
  * Reducing a configuration value object to the parameter each getter reads.
  *
- * Asserted against the two real packages rather than a fixture, because the point is that their getters are
- * simple enough to inline — a claim about *their* code, which a fixture of my own could not make. Both are
- * vendored, so this is stable input.
+ * Asserted against the two real packages where they still write the shape, because the point is that their
+ * getters are simple enough to inline — a claim about *their* code, which a fixture of my own could not make.
+ * The list-valued getters come from a fixture: the package that wrote those stopped shipping them.
  *
  * The refusals matter as much as the reads. A getter that derives rather than reads returns nothing here, so
  * the caller refuses instead of carrying it as a plain parameter read that would quietly answer something
@@ -53,42 +53,27 @@ final class InlinesConfigurationGettersTest extends TestCase
 
     public function test_a_fallback_to_a_literal_is_still_one_parameter(): void
     {
-        $configuration = ConfigurationObject::fromFile(self::COGNITIVE, 'cognitive_complexity');
+        $configuration = ConfigurationObject::fromFile(self::DERIVING, 'fixture');
         $this->assertInstanceOf(ConfigurationObject::class, $configuration);
 
-        // `return $this->parameters['dependency_tree_types'] ?? [];` — the package's own default covers the
-        // fallback, so the key alone is the answer.
-        $this->assertSame(
-            ['cognitive_complexity.dependency_tree_types'],
-            $configuration->pathsFor('getDependencyTreeTypes'),
-        );
+        // `return $this->parameters['types'] ?? [];` — the package's own default covers the fallback, so the
+        // key alone is the answer. cognitive-complexity wrote its `dependency_tree_types` this way until 1.3
+        // dropped the parameter, which is why the fixture carries the shape now.
+        $this->assertSame(['fixture.types'], $configuration->pathsFor('getTypes'));
     }
 
     public function test_a_getter_that_derives_rather_than_reads_is_not_inlined(): void
     {
         $coverage = ConfigurationObject::fromFile(self::TYPE_COVERAGE, 'type_coverage');
-        $cognitive = ConfigurationObject::fromFile(self::COGNITIVE, 'cognitive_complexity');
+        $deriving = ConfigurationObject::fromFile(self::DERIVING, 'fixture');
         $this->assertInstanceOf(ConfigurationObject::class, $coverage);
-        $this->assertInstanceOf(ConfigurationObject::class, $cognitive);
+        $this->assertInstanceOf(ConfigurationObject::class, $deriving);
 
         // `isConstantTypeCoverageEnabled()` guards on `PHP_VERSION_ID` then compares a level to zero, and
-        // `isDependencyTreeEnabled()` tests another getter's result against `[]`. Neither is a parameter
-        // read, so neither is claimed as one.
+        // `isUndeclaredSet()` tests another getter's result against `[]`. Neither is a parameter read, so
+        // neither is claimed as one.
         $this->assertSame([], $coverage->pathsFor('isConstantTypeCoverageEnabled'));
-        $this->assertSame([], $cognitive->pathsFor('isDependencyTreeEnabled'));
-    }
-
-    public function test_an_emptiness_test_names_the_getter_it_asks_about(): void
-    {
-        $configuration = ConfigurationObject::fromFile(self::COGNITIVE, 'cognitive_complexity');
-        $this->assertInstanceOf(ConfigurationObject::class, $configuration);
-
-        // `return $this->getDependencyTreeTypes() !== [];` — no parameter of its own, but the parameter
-        // behind it is carried, so the comparison is emitted rather than the getter refused.
-        $this->assertSame(
-            ['getter' => 'getDependencyTreeTypes', 'expects' => 'non-empty'],
-            $configuration->emptinessFor('isDependencyTreeEnabled'),
-        );
+        $this->assertSame([], $deriving->pathsFor('isUndeclaredSet'));
     }
 
     public function test_a_getter_that_does_more_than_test_emptiness_is_not_claimed(): void
@@ -105,7 +90,7 @@ final class InlinesConfigurationGettersTest extends TestCase
         $this->assertNull($cognitive->emptinessFor('getSomethingNobodyWrote'));
     }
 
-    public function test_only_an_identical_test_against_an_empty_literal_counts(): void
+    public function test_an_emptiness_test_names_the_getter_it_asks_about_and_nothing_looser_counts(): void
     {
         $configuration = ConfigurationObject::fromFile(self::DERIVING, 'fixture');
         $this->assertInstanceOf(ConfigurationObject::class, $configuration);
@@ -124,7 +109,9 @@ final class InlinesConfigurationGettersTest extends TestCase
             $configuration->emptinessFor('isEmpty'),
         );
 
-        // Recognised, and the parameter behind it is what the caller then has to find declared.
+        // `return $this->getUndeclared() !== [];` — no parameter of its own, but the parameter behind it is
+        // carried, so the comparison is emitted rather than the getter refused. What the caller then has to
+        // find is that parameter declared.
         $this->assertSame(
             ['getter' => 'getUndeclared', 'expects' => 'non-empty'],
             $configuration->emptinessFor('isUndeclaredSet'),
