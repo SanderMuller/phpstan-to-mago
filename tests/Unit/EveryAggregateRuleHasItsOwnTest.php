@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sandermuller\PhpstanToMago\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Sandermuller\PhpstanToMago\RulePaths;
 
 /**
  * The one corpus the fires gate excludes must have its own instrument per rule, and this checks that.
@@ -48,10 +49,11 @@ final class EveryAggregateRuleHasItsOwnTest extends TestCase
 
     public function test_every_rule_in_the_excluded_corpus_is_named_by_an_aggregate_test(): void
     {
-        $paths = glob(self::EXCLUDED_CORPUS . '/*Rule.php');
+        // Walked as the tool walks a package, so the abstract base the rules share from 2.5 is not one of them:
+        // it holds their common body and nothing emits it.
         $rules = array_map(
             static fn (string $path): string => basename($path, '.php'),
-            $paths === false ? [] : $paths,
+            RulePaths::expand([self::EXCLUDED_CORPUS]),
         );
         sort($rules);
 

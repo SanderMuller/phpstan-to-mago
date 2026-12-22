@@ -62,6 +62,9 @@ final class ReadsPackageConfigurationTest extends TestCase
 
         $this->assertSame(['App', 'Tests'], $configuration->defaultFor('fixture.namespaces'));
         $this->assertTrue($configuration->hasParameter('fixture.namespaces'));
+
+        // An empty list is a default, and not the absence of one.
+        $this->assertSame([], $configuration->defaultFor('fixture.exempt'));
     }
 
     public function test_a_parameter_that_does_not_exist_is_distinguishable_from_one_defaulting_to_null(): void
@@ -163,6 +166,5 @@ final class ReadsPackageConfigurationTest extends TestCase
 
         $this->assertSame(9, $configuration->defaultFor('cognitive_complexity.function'));
         $this->assertSame(40, $configuration->defaultFor('cognitive_complexity.class'));
-        $this->assertSame([], $configuration->defaultFor('cognitive_complexity.dependency_tree_types'));
     }
 }

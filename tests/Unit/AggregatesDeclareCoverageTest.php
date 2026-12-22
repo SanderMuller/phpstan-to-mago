@@ -33,12 +33,21 @@ final class AggregatesDeclareCoverageTest extends TestCase
 {
     private const string FIXTURE = __DIR__ . '/../Fixtures/aggregate/project-declares';
 
+    private const string RULE = __DIR__ . '/../../vendor/tomasvotruba/type-coverage/src/Rules/DeclareCoverageRule.php';
+
     private const string IDENTIFIER = 'typeCoverage.declareCoverage';
 
     private string $sandbox;
 
     protected function setUp(): void
     {
+        if (! is_file(self::RULE)) {
+            self::markTestSkipped(
+                'type-coverage removed `DeclareCoverageRule` in 2.5, so this install has no original to agree '
+                . 'with. The declared floor still ships it, and that leg runs this comparison.',
+            );
+        }
+
         Transpiler::$target = 'php';
         Transpiler::$survey = false;
 
@@ -158,9 +167,7 @@ final class AggregatesDeclareCoverageTest extends TestCase
 
     private function emitted(): string
     {
-        $rust = (new Transpiler(
-            dirname(__DIR__, 2) . '/vendor/tomasvotruba/type-coverage/src/Rules/DeclareCoverageRule.php',
-        ))->transpile()['rust'];
+        $rust = (new Transpiler(self::RULE))->transpile()['rust'];
 
         return is_string($rust) ? $rust : throw new RuntimeException('the transpiler produced no source');
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sandermuller\PhpstanToMago\Tests\Support;
 
+use RuntimeException;
+
 /**
  * The refused rules in the order they are worth working on, read off the census.
  *
@@ -79,9 +81,9 @@ final class Backlog
      */
     public static function rows(?string $yieldReport = null): array
     {
-        $census = dirname(__DIR__) . '/Fixtures/expected/census.md';
+        $census = __DIR__ . '/../Fixtures/expected/census.md';
         if (! is_file($census)) {
-            throw new \RuntimeException("no census at {$census}");
+            throw new RuntimeException("no census at {$census}");
         }
 
         /** @var list<BacklogRow> $rows */

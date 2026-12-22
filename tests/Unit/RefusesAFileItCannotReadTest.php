@@ -34,7 +34,7 @@ final class RefusesAFileItCannotReadTest extends TestCase
         $missing = sys_get_temp_dir() . '/phpstan-to-mago-absent-' . bin2hex(random_bytes(6)) . '.php';
 
         $this->expectException(Refusal::class);
-        $this->expectExceptionMessage($missing);
+        $this->expectExceptionMessageMatches('/' . preg_quote($missing, '/') . '/');
 
         (new Transpiler($missing))->transpile();
     }

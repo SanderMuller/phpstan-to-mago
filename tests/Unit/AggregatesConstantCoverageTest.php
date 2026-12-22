@@ -7,6 +7,7 @@ namespace Sandermuller\PhpstanToMago\Tests\Unit;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Sandermuller\PhpstanToMago\Tests\Support\MagoLine;
 use Sandermuller\PhpstanToMago\Tests\Support\PhpstanReport;
 use Sandermuller\PhpstanToMago\Transpiler;
 use Sandermuller\PhpstanToMago\Vocabulary;
@@ -189,7 +190,7 @@ final class AggregatesConstantCoverageTest extends TestCase
     {
         $output = $this->execute(['./mago', 'analyze', '--reporting-format', 'json']);
 
-        /** @var array{issues?: list<array{code?: string, message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int}}}>}>}|null $decoded */
+        /** @var array{issues?: list<array{code?: string, message?: string, annotations?: list<array{span?: array{file_id?: array{name?: string}, start?: array{line?: int, column?: int}}}>}>}|null $decoded */
         $decoded = json_decode($output, true);
         if (! is_array($decoded)) {
             throw new RuntimeException("mago produced no JSON:\n" . $output);
@@ -202,8 +203,7 @@ final class AggregatesConstantCoverageTest extends TestCase
             }
 
             $file = basename((string) ($issue['annotations'][0]['span']['file_id']['name'] ?? ''));
-            // Mago's JSON line is 0-based; PHPStan's is 1-based, and the two are compared.
-            $line = ((int) ($issue['annotations'][0]['span']['start']['line'] ?? 0)) + 1;
+            $line = MagoLine::of($issue['annotations'][0]['span']['start'] ?? null);
             $findings[$file][] = $line . ': ' . ($issue['message'] ?? '');
         }
 

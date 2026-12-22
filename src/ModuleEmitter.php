@@ -126,14 +126,12 @@ final class ModuleEmitter
 
         $mods = [];
         $uses = [];
-        $kinds = [];
         $variants = [];
         $settings = [];
         $configUses = [];
         foreach ($rules as $rule) {
             $mods[] = "pub mod {$rule['module']};";
             $uses[] = "pub use {$rule['module']}::*;";
-            $kinds[$rule['kind']] = true;
             $variants[] = "    {$rule['name']}({$rule['module']} @ {$rule['name']}),";
             $settings[] = "    pub {$rule['module']}: RuleSettings<{$rule['name']}Config>,";
             $configUses[] = "use crate::rule::{$rule['name']}Config;";

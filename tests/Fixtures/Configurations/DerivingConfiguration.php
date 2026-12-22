@@ -7,8 +7,9 @@ namespace Sandermuller\PhpstanToMago\Tests\Fixtures\Configurations;
 /**
  * A configuration value object whose derived getters sit just outside the one recognised shape.
  *
- * The vendored packages give the shape that *is* recognised — `getDependencyTreeTypes() !== []` — and nothing
- * they ship comes close enough to it to prove the boundary. So the near misses live here: each would be
+ * cognitive-complexity wrote the shape that *is* recognised — `getDependencyTreeTypes() !== []` — until 1.3
+ * dropped it, so {@see isUndeclaredSet()} carries it here, and nothing the vendored packages ship comes close
+ * enough to it to prove the boundary. So the near misses live here too: each would be
  * carried as an emptiness test if the recognition were one condition looser, and each would then answer a
  * different question than the code asks.
  */

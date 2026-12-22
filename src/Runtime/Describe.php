@@ -253,7 +253,7 @@ final class Describe
     {
         return match (true) {
             $atomic instanceof ScalarType => self::scalar($atomic),
-            $atomic instanceof SimpleAtomicType => self::SIMPLE[$atomic->kind->name] ?? strtolower($atomic->kind->name),
+            $atomic instanceof SimpleAtomicType => self::keyword(self::SIMPLE, $atomic->kind->name),
             // `$this(Foo)` where the type is `$this` rather than merely a `Foo`, which is
             // `ThisType::describe()`'s own shape. `NamedObjectType` carries the distinction on `isThis` and
             // this dropped it, so three of the seventeen divergences left after the range work were a port
@@ -408,6 +408,19 @@ final class Describe
             return self::integer($atomic->refinement);
         }
 
-        return self::SCALARS[$atomic->kind->name] ?? strtolower($atomic->kind->name);
+        return self::keyword(self::SCALARS, $atomic->kind->name);
+    }
+
+    /**
+     * A kind's keyword, or its own name for one the table does not know.
+     *
+     * The tables cover every kind the installed SDK has. The fallback is for a kind a later one adds, which is
+     * an answer the emitted plugin meets in a consumer's project rather than here.
+     *
+     * @param array<string, string> $keywords
+     */
+    private static function keyword(array $keywords, string $kind): string
+    {
+        return $keywords[$kind] ?? strtolower($kind);
     }
 }

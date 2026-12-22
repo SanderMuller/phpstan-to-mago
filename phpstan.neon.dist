@@ -75,6 +75,10 @@ parameters:
         # Anchors a finding on a loop item and returns it from outside the loop. Being wrong is the fixture: it
         # proves the transpiler refuses that instead of emitting a report on whatever PHP left in the variable.
         - tests/Fixtures/Rules/AnchorEscapesLoopRule.php
+        # Six starting types under one `is_callable()` guard, each assigned to a variable nothing reads. The unread
+        # assignment is the fixture: it is the node the probe fires on, and reading it back would put a second
+        # inference between the guard and the measurement.
+        - tests/Fixtures/CallableRefinement
         # Divergence-case subjects. Each one is code two engines are asked to disagree (or agree) about, and
         # the unguarded call in the callable-string case is the control that must be reported — analysing it
         # here reports the wrongness the case exists to pin.
@@ -115,6 +119,13 @@ parameters:
         -
             identifier: trait.unused
             reportUnmatched: false
+        # Two rule fixtures that hand an argument list to a helper which does not read it, as the corpus rules they
+        # were reduced from do. The transpiler inlines that call, so the parameter is part of what they reproduce.
+        -
+            identifier: method.unusedParameter
+            paths:
+                - tests/Fixtures/Rules/PositionalFlagOnNullsafeReceiverRule.php
+                - tests/Fixtures/Rules/PositionalFlagOnReceiverRule.php
         # Pest's expectation API is marked @internal but is the intended public
         # surface for tests. Allow calling it from our tests/.
         -

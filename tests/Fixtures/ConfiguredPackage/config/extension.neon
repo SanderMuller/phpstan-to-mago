@@ -5,6 +5,7 @@ parametersSchema:
     fixture: structure([
         namespaces: listOf(string())
         limit: int()
+        exempt: listOf(string())
     ])
 
 parameters:
@@ -13,6 +14,7 @@ parameters:
             - App
             - Tests
         limit: 3
+        exempt: []
 
 services:
     -

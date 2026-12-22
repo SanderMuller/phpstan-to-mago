@@ -1214,15 +1214,13 @@ final readonly class Translator
      *
      * The pattern has to be a literal at transpile time, which every caller in the corpus writes as a class
      * constant. A pattern built while the plugin runs would be a different capability.
+     *
+     * `Regex::match($subject, $pattern)` is the same question under a third name. It answers `[]` rather than
+     * null for no match, which {@see saysNoMatch()} keeps apart; as a condition the two are one answer.
      */
     private function patternTest(Expr $expr, int $line): ?string
     {
-        if ($expr instanceof StaticCall
-            && $expr->class instanceof Name
-            && $expr->class->getLast() === 'Strings'
-            && $this->memberName($expr->name, $line) === 'match'
-            && count($expr->getArgs()) === 2
-        ) {
+        if ($expr instanceof StaticCall && $this->patternHelper($expr) !== null) {
             [$subject, $pattern] = $expr->getArgs();
         } elseif ($expr instanceof FuncCall
             && $expr->name instanceof Name
@@ -1300,12 +1298,8 @@ final readonly class Translator
      */
     private function boundPatternMatch(Expr $expr, int $line): ?array
     {
-        if (! $expr instanceof StaticCall
-            || ! $expr->class instanceof Name
-            || $expr->class->getLast() !== 'Strings'
-            || $this->memberName($expr->name, $line) !== 'match'
-            || count($expr->getArgs()) !== 2
-        ) {
+        $helper = $expr instanceof StaticCall ? $this->patternHelper($expr) : null;
+        if (! $expr instanceof StaticCall || $helper === null) {
             return null;
         }
 
@@ -1325,7 +1319,56 @@ final readonly class Translator
             'kind' => 'regex-match',
             'patternPhp' => $this->bytesValue($pattern->value, $line),
             'subjectPhp' => $this->nameText($this->resolve($subject->value, $line), $line),
+            'of' => $helper,
         ];
+    }
+
+    /** The class behind a two-argument `Strings::match()` or `Regex::match()`, or null for any other call. */
+    private function patternHelper(StaticCall $call): ?string
+    {
+        $class = $call->class instanceof Name ? $call->class->getLast() : null;
+
+        return in_array($class, ['Strings', 'Regex'], true)
+            && $this->memberName($call->name, $call->getStartLine()) === 'match'
+            && count($call->getArgs()) === 2
+            ? $class
+            : null;
+    }
+
+    /**
+     * `<a pattern match> === <what it answers when nothing matched>`, or null for any other left-hand side.
+     *
+     * Each helper has its own way of saying no: Nette's `Strings::match()` answers null and Entropy's
+     * `Regex::match()` answers `[]`. The other way round is refused rather than read as a no, because the
+     * comparison is then false whatever the subject is.
+     */
+    private function saysNoMatch(Expr $left, string $sentinel, int $line): ?string
+    {
+        $match = $this->patternTest($left, $line);
+        $helper = $left instanceof StaticCall ? $this->patternHelper($left) : null;
+
+        if ($match === null && $left instanceof Variable) {
+            $subject = $this->resolve($left, $line);
+            if ($subject['kind'] !== 'regex-match') {
+                return null;
+            }
+
+            $helper = $subject['of'] ?? null;
+            $match = $this->context->backend->call(
+                'matches_pattern',
+                [$subject['subjectPhp'] ?? '', $subject['patternPhp'] ?? ''],
+            );
+        }
+
+        if ($match === null) {
+            return null;
+        }
+
+        if ($sentinel !== ($helper === 'Regex' ? '[]' : 'null')) {
+            throw new Refusal("a pattern match compared against {$sentinel}, which it never answers", $line);
+        }
+
+        return '! ' . $match;
     }
 
     /**
@@ -1346,21 +1389,15 @@ final readonly class Translator
         // that is exactly `preg_match()`'s own answer — read from `Strings::match()` rather than assumed:
         // the `u` modifier it can append is behind a `$utf8` parameter neither caller passes. A call with
         // more arguments than the two is refused below, where an unknown static helper is.
-        $match = $this->patternTest($left, $line);
-        if ($match !== null) {
-            return '! ' . $match;
+        //
+        // `$matches === null` on a bound match is the same test, the boolean half of the call
+        // {@see boundPatternMatch()} carries both halves of.
+        $noMatch = $this->saysNoMatch($left, 'null', $line);
+        if ($noMatch !== null) {
+            return $noMatch;
         }
 
         $subject = $this->resolve($left, $line);
-
-        // `$matches === null` on a bound match — "the pattern did not match", which is the boolean half of
-        // the same call. {@see boundPatternMatch()} carries both halves for exactly this.
-        if ($subject['kind'] === 'regex-match') {
-            return '! ' . $this->context->backend->call(
-                'matches_pattern',
-                [$subject['subjectPhp'] ?? '', $subject['patternPhp'] ?? ''],
-            );
-        }
 
         // A value producer's `=== null` check is the caller re-asking what the producer already answered: every
         // way the producer returns null is a guard that has already bailed by the time this is reached, and
@@ -11119,7 +11156,6 @@ final readonly class Translator
             }
 
             $bind = $this->unusedBindName('arg' . ($index === 0 ? '' : (string) $index) . '_value');
-            $pad = str_repeat(' ', $this->context->indent);
             $this->context->lines[] = new Stm('bind-arg', [
                 'bind' => $bind,
                 'args' => $this->operand($list),
@@ -13516,7 +13552,6 @@ final readonly class Translator
             // A class name a loop bound — one of the classes a type names — answers the same question a
             // reflection handle does: both are just the name.
             if ($subject['kind'] === 'class-name') {
-                $subject = ['rust' => $subject['rust'], 'kind' => 'named-class'] + $subject;
                 $subject['kind'] = 'named-class';
             }
 
@@ -14012,6 +14047,16 @@ final readonly class Translator
             : null;
     }
 
+    /** `preg_match(..) === 1` or a pattern match `=== []`, or null for any other comparison. */
+    private function patternComparison(Expr $left, Expr $right, int $line): ?string
+    {
+        if ($right instanceof Int_ && $right->value === 1) {
+            return $this->patternTest($left, $line);
+        }
+
+        return $right instanceof Array_ && $right->items === [] ? $this->saysNoMatch($left, '[]', $line) : null;
+    }
+
     /** `count($node->getArgs()) === N` and `$args === []`. */
     private function equality(Expr $left, Expr $right, int $line): string
     {
@@ -14022,11 +14067,11 @@ final readonly class Translator
         // `preg_match($pattern, $subject) === 1`, which is how the corpus spells a pattern test that is not
         // written through Nette. The `1` is the only value worth comparing against — `0` is no match and
         // `false` is a broken pattern — and the helper answers the same boolean either way.
-        if ($right instanceof Int_ && $right->value === 1) {
-            $match = $this->patternTest($left, $line);
-            if ($match !== null) {
-                return $match;
-            }
+        //
+        // `Regex::match($subject, $pattern) === []` is the same test asked the other way round.
+        $match = $this->patternComparison($left, $right, $line);
+        if ($match !== null) {
+            return $match;
         }
 
         // A value that cannot exist in Mago's model, compared against anything, is false. Folded here rather
@@ -16025,11 +16070,12 @@ final readonly class Translator
                 ? $this->context->nodeKind
                 : ($base['as'] ?? $this->context->narrowedKinds[$baseKey] ?? null);
             if ($navigating !== null && isset(Vocabulary::FIELDS[$navigating][$property])) {
-                [$rust, $kind] = Vocabulary::FIELDS[$navigating][$property];
-                $descriptor = ['rust' => $rust, 'kind' => $kind, 'key' => $key];
-                $php = Vocabulary::FIELDS[$navigating][$property][2] ?? null;
-                if ($php !== null) {
-                    $descriptor['php'] = str_replace('{base}', $this->operand($base), $php);
+                $field = Vocabulary::FIELDS[$navigating][$property];
+                $descriptor = ['rust' => $field[0], 'kind' => $field[1], 'key' => $key];
+
+                // A `Class.extends` has no PHP spelling, and refuses on that target when it is used.
+                if (count($field) === 3) {
+                    $descriptor['php'] = str_replace('{base}', $this->operand($base), $field[2]);
                 }
 
                 return $descriptor;

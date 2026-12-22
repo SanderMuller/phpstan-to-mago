@@ -494,7 +494,7 @@ final class Support
      */
     public static function typeIsCallable(NodeAnalysisContext $context, ?Type $type): bool
     {
-        return Types::typeIsCallable($context, $type);
+        return Callables::typeIsCallable($context, $type);
     }
 
     /**
